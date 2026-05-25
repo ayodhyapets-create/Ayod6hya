@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ayodhyapets | Premium Pet Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    
+    <style>
+        /* ==========================================================================
+           1. CORE VARIABLES & SETUP
+           ========================================================================= */
+        :root {
+            --brand-green: #90c53d; 
+            --brand-dark: #1a1a1a;
+            --bg-light: #f4f6f8;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --white: #ffffff;
+            --orange-cta: #ff6b00;
+            --rzp-blue: #3395ff; 
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --success: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-light); color: var(--text-main); overflow-x: hidden; }
+
+        .container { max-width: 1200px; margin: 0 auto; width: 100%; position: relative; padding-bottom: 70px; }
+
+        /* ==========================================================================
+           2. HEADER & SEARCH
+           ========================================================================== */
+        .header { background-color: var(--brand-dark); color: var(--white); padding: 16px 20px; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow-sm); }
+        .header-content { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+        @media(min-width: 768px) { .header-content { flex-direction: row; align-items: center; justify-content: space-between; } .search-bar { width: 450px; } }
+
+        .top-nav { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+        .brand-logo { font-size: 22px; font-weight: 800; color: var(--brand-green); display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .nav-icons { display: flex; gap: 20px; font-size: 22px; align-items: center; }
+        
+        .cart-wrapper { position: relative; cursor: pointer; transition: transform 0.2s; }
+        .cart-wrapper:hover { transform: scale(1.1); }
+        .cart-badge { position: absolute; top: -8px; right: -10px; background: var(--orange-cta); color: var(--white); font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 12px; }
+
+        .search-bar { display: flex; background: var(--white); border-radius: 8px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); }
+        .search-bar input { flex: 1; border: none; padding: 12px 16px; font-size: 14px; outline: none; color: var(--text-main); }
+        .search-bar button { background: var(--brand-green); border: none; padding: 0 20px; color: var(--brand-dark); font-size: 16px; cursor: pointer; transition: opacity 0.2s; }
+        
+        .location-banner { background: #fdf5e6; padding: 10px 20px; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); cursor: pointer; }
+
+        /* ==========================================================================
+           3. PAGE ROUTING & LAYOUTS
+           ========================================================================== */
+        .page-section { display: none; animation: fadeIn 0.3s ease-in-out; padding-bottom: 30px; }
+        .page-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .section-title { font-size: 20px; font-weight: 800; padding: 24px 20px 16px; color: var(--text-main); display: flex; justify-content: space-between; align-items: center; }
+        .view-all { font-size: 13px; color: var(--orange-cta); cursor: pointer; font-weight: 700; transition: opacity 0.2s; }
+        .view-all:hover { opacity: 0.8; text-decoration: underline; }
+
+        .promo-banner { margin: 16px 20px; border-radius: 24px; background: linear-gradient(135deg, #ffd3a5, #ffb347); display: flex; flex-direction: column; padding: 24px; position: relative; overflow: hidden; box-shadow: var(--shadow-sm); gap: 20px; }
+        .promo-banner h2 { font-size: 26px; font-weight: 800; color: #1f1f1f; margin-bottom: 8px; }
+        .promo-banner p { font-size: 14px; font-weight: 600; margin-bottom: 20px; color: #444; }
+        .promo-banner button { background: var(--brand-dark); color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 700; cursor: pointer; z-index: 2; width: max-content;}
+        .promo-img-wrapper { display: flex; justify-content: flex-end; align-items: flex-end; z-index: 1; margin-top: -40px;}
+        .promo-img-wrapper div { font-size: 100px; line-height: 1; }
+        @media(min-width: 768px) { .promo-banner { flex-direction: row; align-items: center; justify-content: space-between; padding: 40px; } .promo-img-wrapper { margin-top: 0; } }
+
+        /* ==========================================================================
+           4. PRODUCT FRAMES & GRIDS 
+           ========================================================================== */
+        .circle-slider { display: flex; overflow-x: auto; gap: 16px; padding: 0 20px 10px; scrollbar-width: none; scroll-snap-type: x mandatory; }
+        .circle-slider::-webkit-scrollbar { display: none; }
+        .circle-item { scroll-snap-align: start; flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; width: 85px; }
+        .circle-img { width: 80px; height: 80px; border-radius: 50%; background: var(--white); display: flex; justify-content: center; align-items: center; font-size: 40px; box-shadow: var(--shadow-sm); border: 2px solid transparent; transition: 0.3s; }
+        .circle-item:hover .circle-img { border-color: var(--brand-green); transform: scale(1.05); }
+        .circle-title { font-size: 12px; font-weight: 700; text-align: center; color: var(--text-main); }
+
+        .product-slider { display: flex; overflow-x: auto; gap: 16px; padding: 0 20px 20px; scrollbar-width: none; scroll-snap-type: x mandatory; }
+        .product-slider::-webkit-scrollbar { display: none; }
+        
+        .product-card { scroll-snap-align: start; flex: 0 0 165px; border: 1px solid var(--border-color); border-radius: 16px; padding: 12px; background: var(--white); display: flex; flex-direction: column; box-shadow: var(--shadow-sm); transition: transform 0.3s; position: relative; cursor: pointer;}
+        @media(min-width: 768px) { .product-card { flex: 0 0 220px; padding: 16px; } }
+        .product-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
+        
+        .product-card .img { width: 100%; height: 135px; background: #f9fafb; border-radius: 12px; margin-bottom: 12px; display: flex; justify-content: center; align-items: center; overflow: hidden; padding: 8px; font-size: 55px; text-align: center; }
+        .product-card .img img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 6px; }
+        
+        .product-card .brand { font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+        .product-card .title { font-size: 14px; font-weight: 700; margin: 4px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; height: 36px;}
+        .product-card .price { font-size: 16px; font-weight: 800; margin: 10px 0; color: var(--brand-dark); }
+        
+        .action-btns { display: flex; gap: 6px; margin-top: auto; }
+        .btn-add { flex: 1; background: transparent; color: var(--orange-cta); border: 1px solid var(--orange-cta); padding: 8px 0; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 12px;}
+        .btn-add:hover { background: rgba(255,107,0,0.05); }
+        .btn-buy { flex: 1; background: var(--orange-cta); color: var(--white); border: none; padding: 8px 0; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 12px;}
+
+        .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 12px 30px; }
+        @media(min-width: 768px) { .product-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; padding: 0 20px 30px; } }
+        .product-grid .product-card { flex: auto; width: 100%; }
+
+        /* ==========================================================================
+           5. PRODUCT DETAILS PAGE (PDP) & RELATED PRODUCTS
+           ========================================================================== */
+        .pdp-container { padding: 0 20px 30px; }
+        .pdp-back { font-size: 20px; margin: 20px 0; cursor: pointer; display: inline-block; color: var(--text-main); }
+        .pdp-img-container { background: white; border-radius: 20px; padding: 20px; text-align: center; font-size: 100px; box-shadow: var(--shadow-sm); margin-bottom: 24px; border: 1px solid var(--border-color); display: flex; justify-content: center; align-items: center; min-height: 250px; overflow: hidden; }
+        .pdp-img-container img { max-width: 100%; max-height: 260px; object-fit: contain; border-radius: 12px; }
+        .pdp-brand { font-size: 13px; font-weight: 800; color: var(--brand-green); text-transform: uppercase; margin-bottom: 8px; letter-spacing: 1px;}
+        .pdp-title { font-size: 24px; font-weight: 800; margin-bottom: 12px; color: var(--text-main); line-height: 1.3;}
+        .pdp-price-row { display: flex; align-items: baseline; gap: 12px; margin-bottom: 24px; }
+        .pdp-price { font-size: 28px; font-weight: 800; color: var(--brand-dark); }
+        .pdp-discount { background: #fef08a; color: #a16207; font-weight: 800; font-size: 12px; padding: 4px 8px; border-radius: 4px; }
+        .pdp-desc { font-size: 15px; color: var(--text-muted); line-height: 1.6; margin-bottom: 30px; background: white; padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); }
+        
+        .pdp-qty-row { display: flex; align-items: center; justify-content: space-between; background: white; padding: 16px; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 24px; }
+        .pdp-qty-row span { font-weight: 700; font-size: 15px; }
+        .pdp-qty-controls { display: flex; align-items: center; gap: 16px; }
+        .pdp-qty-btn { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-light); font-size: 18px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center;}
+        .pdp-qty-value { font-size: 18px; font-weight: 800; width: 20px; text-align: center; }
+        .pdp-action-bar { display: flex; gap: 12px; margin-bottom: 40px;}
+        .pdp-action-bar .btn-add, .pdp-action-bar .btn-buy { padding: 16px; font-size: 16px; border-radius: 12px; }
+
+        /* ==========================================================================
+           6. ADVANCED SUPPORT PAGE CSS
+           ========================================================================== */
+        .support-hero { background: var(--brand-dark); color: white; padding: 40px 20px; text-align: center; border-radius: 0 0 32px 32px; box-shadow: var(--shadow-md); margin-bottom: 30px;}
+        .support-hero h2 { font-size: 32px; font-weight: 800; margin-bottom: 12px; }
+        .support-hero p { color: #d1d5db; font-size: 15px;}
+        
+        .support-container-inner { padding: 0 20px; max-width: 1000px; margin: -50px auto 0; position: relative; z-index: 10;}
+        
+        .contact-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 30px; }
+        @media(min-width: 768px) { .contact-grid { grid-template-columns: repeat(4, 1fr); } }
+        
+        .c-card { background: white; padding: 24px 16px; border-radius: 16px; box-shadow: var(--shadow-md); text-align: center; border: 1px solid var(--border-color); cursor: pointer; transition: transform 0.2s; display: flex; flex-direction: column; align-items: center;}
+        .c-card:hover { transform: translateY(-5px); border-color: var(--brand-green); }
+        .c-card i { font-size: 32px; color: var(--brand-green); margin-bottom: 12px; }
+        .c-card h4 { font-weight: 800; margin-bottom: 6px; color: var(--brand-dark); font-size: 15px;}
+        .c-card p { font-size: 12px; color: var(--text-muted); font-weight: 600;}
+
+        .support-split { display: grid; grid-template-columns: 1fr; gap: 30px; }
+        @media(min-width: 768px) { .support-split { grid-template-columns: 1fr 1fr; gap: 40px; } }
+
+        /* FAQ Accordion */
+        .faq-box h3 { font-size: 22px; font-weight: 800; margin-bottom: 20px; color: var(--brand-dark); }
+        .faq-item { background: white; border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 12px; overflow: hidden; transition: all 0.3s; }
+        .faq-item.active { border-color: var(--brand-green); box-shadow: 0 4px 12px rgba(144, 197, 61, 0.1); }
+        .faq-question { padding: 16px 20px; font-size: 15px; font-weight: 700; color: var(--brand-dark); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .faq-question i { color: var(--text-muted); transition: transform 0.3s; }
+        .faq-item.active .faq-question i { transform: rotate(180deg); color: var(--brand-green); }
+        .faq-answer { display: none; padding: 0 20px 20px; font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+        .faq-item.active .faq-answer { display: block; }
+
+        /* Contact Form */
+        .contact-form-box { background: white; padding: 24px; border-radius: 16px; border: 1px solid var(--border-color); box-shadow: var(--shadow-sm); }
+        .contact-form-box h3 { font-size: 22px; font-weight: 800; margin-bottom: 8px; color: var(--brand-dark); }
+        .contact-form-box p { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+
+        /* ==========================================================================
+           7. TRACKING & ORDER HISTORY CSS
+           ========================================================================= */
+        .order-card { background: white; border: 1px solid var(--border-color); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow-sm); }
+        .order-header { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 12px; }
+        .order-id { font-weight: 800; color: var(--brand-dark); font-size: 14px;}
+        .order-date { font-size: 12px; color: var(--text-muted); margin-top: 4px; display: block;}
+        .order-details p { font-size: 14px; margin-bottom: 12px; font-weight: 600; color: var(--text-muted); }
+        .track-timeline { padding: 10px 0 20px 20px; border-left: 2px dashed var(--border-color); margin-left: 10px; position: relative; }
+        .track-step { position: relative; margin-bottom: 30px; padding-left: 24px; color: var(--text-muted); font-weight: 600; font-size: 15px; }
+        .track-step::before { content: ''; position: absolute; left: -31px; top: 0; width: 14px; height: 14px; background: white; border: 3px solid var(--border-color); border-radius: 50%; z-index: 2;}
+        .track-step.active { color: var(--brand-dark); font-weight: 800; }
+        .track-step.active::before { background: var(--brand-green); border-color: var(--white); box-shadow: 0 0 0 3px var(--brand-green); }
+
+        /* ==========================================================================
+           8. GENERAL MODALS, FAB & UI
+           ========================================================================== */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 200; display: none; justify-content: center; align-items: flex-end; backdrop-filter: blur(2px); }
+        @media(min-width: 768px) { .modal-overlay { align-items: center; } }
+        .modal-content { width: 100%; max-width: 500px; background: var(--white); border-radius: 24px 24px 0 0; padding: 30px 24px; position: relative; max-height: 90vh; overflow-y: auto; }
+        @media(min-width: 768px) { .modal-content { border-radius: 16px; } }
+        .close-modal { position: absolute; top: 20px; right: 20px; font-size: 24px; color: var(--text-muted); cursor: pointer; z-index: 10;}
+        
+        .btn-primary { width: 100%; background: var(--orange-cta); color: var(--white); border: none; padding: 16px; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 10px; transition: 0.2s;}
+        .btn-primary:hover { background: #e65c00; }
+        .btn-secondary { width: 100%; background: white; color: var(--brand-dark); border: 1px solid var(--border-color); padding: 12px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; transition: 0.2s;}
+        
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+        .form-group input, .form-group textarea { width: 100%; border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 14px; font-size: 15px; outline: none; }
+        .form-group input:focus, .form-group textarea:focus { border-color: var(--brand-green); }
+        
+        .whatsapp-fab { position: fixed; bottom: 85px; right: 20px; background-color: #25d366; color: white; width: 56px; height: 56px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 32px; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4); z-index: 99; text-decoration: none; transition: transform 0.2s; }
+        .whatsapp-fab:hover { transform: scale(1.1); }
+        @media(min-width: 768px) { .whatsapp-fab { bottom: 30px; right: 30px; width: 64px; height: 64px; font-size: 36px; } }
+
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: var(--white); display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid var(--border-color); z-index: 100; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); }
+        .nav-tab { display: flex; flex-direction: column; align-items: center; color: var(--text-muted); font-size: 11px; font-weight: 700; gap: 4px; cursor: pointer; width: 25%; transition: color 0.2s; }
+        .nav-tab.active, .nav-tab:hover { color: var(--brand-green); }
+        .nav-tab i { font-size: 22px; transition: transform 0.2s; }
+        .nav-tab.active i { transform: scale(1.1); }
+        @media(min-width: 768px) { .bottom-nav { display: none; } } 
+
+        .profile-img-container { width: 90px; height: 90px; border-radius: 50%; border: 3px solid var(--brand-green); background-size: cover; background-position: center; margin: 0 auto 15px; background-image: url('https://www.w3schools.com/howto/img_avatar.png'); position: relative; cursor: pointer;}
+        .profile-img-container .upload-overlay { position: absolute; bottom: 0; width: 100%; background: rgba(0,0,0,0.6); color: white; text-align: center; font-size: 10px; padding: 2px 0; border-bottom-left-radius: 45px; border-bottom-right-radius: 45px; display: none; }
+        .profile-img-container:hover .upload-overlay { display: block; }
+        .address-box { border: 1px dashed var(--border-color); padding: 10px; border-radius: 8px; margin-top: 10px; background: #fafafa; font-size: 13px; position: relative; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border-color); }
+        .qty-btn { width: 24px; height: 24px; border: 1px solid var(--border-color); background: #fff; cursor: pointer; font-weight: bold; border-radius: 4px; }
+
+        /* Professional Elegant Toast Notifications Element */
+        .toast-container { position: fixed; top: 20px; right: 20px; left: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+        @media(min-width: 500px) { .toast-container { left: auto; width: 350px; } }
+        .toast-popup { background: var(--brand-dark); color: white; padding: 14px 18px; border-radius: 12px; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-md); animation: slideIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; border-left: 5px solid var(--brand-green); }
+        .toast-popup.error { border-left-color: #ef4444; }
+        @keyframes slideIn { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes fadeOut { to { opacity: 0; transform: translateY(-10px); } }
+    </style>
+</head>
+<body>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <div class="top-nav">
+                    <div class="brand-logo" onclick="switchPage('home-page', 'nav-home')">
+                        <i class="fa-solid fa-paw"></i> Ayodhyapets
+                    </div>
+                    <div class="nav-icons">
+                        <i class="fa-solid fa-user" onclick="handleProfileClick()" style="cursor:pointer;" title="Profile/Orders"></i>
+                        <div class="cart-wrapper" onclick="openModal('cart-modal')">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                            <span class="cart-badge" id="cart-count">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="search-bar">
+                    <input type="text" id="search-input" placeholder="Search for food, toys, brands..." onkeyup="if(event.key === 'Enter') handleSearch()">
+                    <button onclick="handleSearch()"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+            </div>
+        </header>
+
+        <div class="location-banner" onclick="openModal('pin-modal')">
+            <span id="loc-text"><i class="fa-solid fa-location-crosshairs"></i> Deliver to Ayodhya - 224123</span>
+            <i class="fa-solid fa-pen" style="color: var(--orange-cta);"></i>
+        </div>
+
+        <main id="home-page" class="page-section active">
+            <div class="promo-banner" id="hero-banner-layout">
+                <div class="promo-banner-content">
+                    <h2 id="live-headline">Premium Pet Care</h2>
+                    <p id="live-subtext">Nutrition, toys & accessories. Fast delivery straight to your doorstep.</p>
+                    <button onclick="viewAllProducts()">Shop Store <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+                <div class="promo-img-wrapper"><div>🐕</div></div>
+            </div>
+
+            <div class="section-title">Shop by Brand</div>
+            <div class="circle-slider">
+                <div class="circle-item" onclick="handleSearchQuery('Royal Canin')"><div class="circle-img" style="font-size: 30px; font-weight:900; color:#e11d48;">RC</div><span class="circle-title">Royal Canin</span></div>
+                <div class="circle-item" onclick="handleSearchQuery('Whiskas')"><div class="circle-img" style="font-size: 30px; font-weight:900; color:#7e22ce;">W</div><span class="circle-title">Whiskas</span></div>
+                <div class="circle-item" onclick="handleSearchQuery('Pedigree')"><div class="circle-img" style="font-size: 30px; font-weight:900; color:#ca8a04;">P</div><span class="circle-title">Pedigree</span></div>
+                <div class="circle-item" onclick="handleSearchQuery('Drools')"><div class="circle-img" style="font-size: 30px; font-weight:900; color:#16a34a;">D</div><span class="circle-title">Drools</span></div>
+                <div class="circle-item" onclick="handleSearchQuery('Kong')"><div class="circle-img">🎾</div><span class="circle-title">Kong</span></div>
+            </div>
+
+            <div class="section-title">Flash Deals <span class="view-all" onclick="viewAllProducts()">View All</span></div>
+            <div class="product-slider" id="slider-grid">
+                <div style="padding: 20px; color: var(--text-muted); text-align: center; width: 100%;">Connecting database...</div>
+            </div>
+
+            <div id="explore-section"></div>
+            <div class="section-title">Explore All Products</div>
+            <div class="product-grid" id="product-grid">
+                <div style="padding: 20px; color: var(--text-muted); text-align: center; width: 100%;">Loading products...</div>
+            </div>
+        </main>
+
+        <main id="categories-page" class="page-section">
+            <h3 class="section-title" style="text-align: center; padding-top:40px;">All Categories</h3>
+            <div style="display:grid; grid-template-columns: repeat(2,1fr); gap:16px; padding: 20px;" id="dynamic-categories-page-list">
+                </div>
+        </main>
+
+        <main id="support-page" class="page-section">
+            <div class="support-hero">
+                <h2>Ayodhyapets Help Center</h2>
+                <p>We're here to make pet parenting easy and stress-free.</p>
+            </div>
+            
+            <div class="support-container-inner">
+                <div class="contact-grid">
+                    <div class="c-card" onclick="window.location.href='tel:+917800955102'">
+                        <i class="fa-solid fa-phone-volume"></i><h4>Call Us</h4><p>+91 78009 55102</p>
+                    </div>
+                    <div class="c-card" onclick="window.open('https://wa.me/917800955102', '_blank')">
+                        <i class="fa-brands fa-whatsapp" style="color: #25d366;"></i><h4>WhatsApp</h4><p>Instant Chat</p>
+                    </div>
+                    <div class="c-card" onclick="window.location.href='mailto:support@ayodhyapets.com'">
+                        <i class="fa-solid fa-envelope-open-text"></i><h4>Email Us</h4><p>Drop a query</p>
+                    </div>
+                    <div class="c-card" onclick="showToast('Store Location: Naya Ghat, Ayodhya, UP 224123')">
+                        <i class="fa-solid fa-store"></i><h4>Visit Store</h4><p>Ayodhya, UP</p>
+                    </div>
+                </div>
+
+                <div class="support-split">
+                    <div class="contact-form-box">
+                        <h3>Write to us</h3>
+                        <p>Have a specific question? Send us a message and we'll reply within 24 hours.</p>
+                        
+                        <form id="contactForm" method="POST">
+                            <input type="hidden" name="access_key" value="9ab9eff0-9fac-4bf9-b731-985c0417e753">
+                            <div class="form-group"><label>Name</label><input type="text" name="name" placeholder="Your Name" required></div>
+                            <div class="form-group"><label>Mobile/Email</label><input type="text" name="contact_details" placeholder="Contact details" required></div>
+                            <div class="form-group"><label>Message</label><textarea rows="4" name="message" placeholder="How can we help?" required></textarea></div>
+                            <button type="submit" class="btn-primary" id="submitBtn">Send Message</button>
+                        </form>
+
+                        <div id="thankYouMessage" style="display: none; margin-top: 20px; padding: 15px; background-color: #e6f4ea; color: #137333; border-radius: 4px; text-align: center;">
+                            <strong>Thank You!</strong> Aapka message successfully bhej diya gaya hai. Hum aapse jald hi contact karenge.
+                        </div>
+                    </div>
+
+                    <div class="faq-box">
+                        <h3>Frequently Asked Questions</h3>
+                        <div class="faq-item" onclick="toggleFaq(this)"><div class="faq-question">How can I track my order? <i class="fa-solid fa-chevron-down"></i></div><div class="faq-answer">You can easily track your order by clicking on the Profile icon in the top right corner. Go to "My Orders" and click "Track Order" to see live updates.</div></div>
+                        <div class="faq-item" onclick="toggleFaq(this)"><div class="faq-question">Do you deliver in all areas of Ayodhya? <i class="fa-solid fa-chevron-down"></i></div><div class="faq-answer">Yes! We provide same-day or next-day delivery across all major pin codes in Ayodhya and Faizabad region. Just enter your pincode at the top to confirm.</div></div>
+                        <div class="faq-item" onclick="toggleFaq(this)"><div class="faq-question">What is your return policy? <i class="fa-solid fa-chevron-down"></i></div><div class="faq-answer">Unopened and sealed pet food, toys, or accessories can be returned within 7 days of delivery. No questions asked. Just WhatsApp us to initiate a return.</div></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <main id="product-details-page" class="page-section">
+            <div class="pdp-container">
+                <div class="pdp-back" onclick="switchPage('home-page', 'nav-home')"><i class="fa-solid fa-arrow-left"></i> Back to Store</div>
+                <div class="pdp-img-container" id="pdp-emoji">📦</div>
+                <div class="pdp-brand" id="pdp-brand">BRAND</div>
+                <h2 class="pdp-title" id="pdp-name">Product Name</h2>
+                <div class="pdp-price-row"><div class="pdp-price" id="pdp-price">₹0</div><div class="pdp-discount" id="pdp-discount">0% OFF</div></div>
+                <div class="pdp-desc" id="pdp-desc">Description</div>
+                <div class="pdp-qty-row">
+                    <span>Select Quantity</span>
+                    <div class="pdp-qty-controls">
+                        <button class="pdp-qty-btn" onclick="changePDPQty(-1)">-</button>
+                        <div class="pdp-qty-value" id="pdp-qty">1</div>
+                        <button class="pdp-qty-btn" onclick="changePDPQty(1)">+</button>
+                    </div>
+                </div>
+                <div class="pdp-action-bar">
+                    <button class="btn-add" onclick="addPDPToCart()" style="flex:1;"><i class="fa-solid fa-cart-plus"></i> Add</button>
+                    <button class="btn-buy" onclick="buyPDPNow()" style="flex:1;">Buy Now</button>
+                </div>
+            </div>
+
+            <div style="padding: 0 20px 40px;">
+                <h3 class="section-title" style="padding: 0 0 16px;">Similar Products</h3>
+                <div class="product-slider" id="pdp-related-grid" style="padding: 0; padding-bottom: 20px;"></div>
+            </div>
+        </main>
+    </div>
+
+    <a href="https://wa.me/917800955102?text=Hi%20Ayodhyapets,%20I%20need%20help%20with%20an%20order!" target="_blank" class="whatsapp-fab"><i class="fa-brands fa-whatsapp"></i></a>
+
+    <nav class="bottom-nav">
+        <div class="nav-tab active" id="nav-home" onclick="switchPage('home-page', 'nav-home')"><i class="fa-solid fa-house"></i><span>Home</span></div>
+        <div class="nav-tab" id="nav-cat" onclick="switchPage('categories-page', 'nav-cat')"><i class="fa-solid fa-table-cells-large"></i><span>Categories</span></div>
+        <div class="nav-tab" id="nav-sup" onclick="switchPage('support-page', 'nav-sup')"><i class="fa-solid fa-headset"></i><span>Support</span></div>
+        <div class="nav-tab" onclick="openModal('cart-modal')"><i class="fa-solid fa-cart-shopping"></i><span>Cart</span></div>
+    </nav>
+
+    <div class="modal-overlay" id="login-modal" onclick="closeOutside(event, 'login-modal')">
+        <div class="modal-content">
+            <i class="fa-solid fa-xmark close-modal" onclick="closeModal('login-modal')"></i>
+            <h2 id="auth-title">Login to Ayodhyapets</h2>
+            
+            <div class="form-group" id="auth-name-group" style="display:none; margin-top:20px;">
+                <label>Full Name</label>
+                <input type="text" id="login-name" placeholder="Enter your full name">
+            </div>
+            <div class="form-group" style="margin-top:20px;">
+                <label>Email Address</label>
+                <input type="email" id="login-email" placeholder="example@email.com">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="login-password" placeholder="Min 6 characters">
+            </div>
+            <button class="btn-primary" id="btn-auth-submit" onclick="handleAuthAction()">Login</button>
+            <p style="text-align:center; margin-top:15px; font-size:13px; color:var(--text-muted);" id="auth-toggle-msg">
+                New to Ayodhyapets? <a href="javascript:void(0)" onclick="toggleAuthView(true)" style="color:var(--orange-cta); font-weight:700;">Create Account</a>
+            </p>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="profile-modal" onclick="closeOutside(event, 'profile-modal')">
+        <div class="modal-content">
+            <i class="fa-solid fa-xmark close-modal" onclick="closeModal('profile-modal')"></i>
+            <h2 style="text-align: center;">My Account</h2>
+            <input type="file" id="profile-file-picker" accept="image/*" style="display: none;" onchange="uploadToCloudinary(this)">
+            <div class="profile-img-container" id="user-profile-pic" onclick="document.getElementById('profile-file-picker').click()">
+                <div class="upload-overlay"><i class="fa-solid fa-camera"></i> Change</div>
+            </div>
+            <p style="text-align:center; font-weight:800; font-size:16px;" id="profile-display-name">Pet Parent</p>
+            <p style="text-align:center; color:var(--text-muted); font-size:12px; margin-bottom:20px;" id="profile-display-email">email@domain.com</p>
+            
+            <div style="border-top:1px solid var(--border-color); padding-top:15px; margin-bottom:15px;">
+                <h4 style="font-size:14px; margin-bottom:10px; color:var(--brand-dark);">Update Profile Info</h4>
+                <div class="form-group"><input type="text" id="update-name" placeholder="Full Name"></div>
+                <button class="btn-secondary" style="margin-top:0; padding:8px;" onclick="updateProfileData()">Save Name Changes</button>
+            </div>
+            <div style="border-top:1px solid var(--border-color); padding-top:15px; margin-bottom:15px;">
+                <h4 style="font-size:14px; margin-bottom:5px; color:var(--brand-dark);">Saved Address</h4>
+                <div id="saved-addresses-list"><p style="font-size:12px; color:var(--text-muted);">No address saved yet.</p></div>
+            </div>
+            <button class="btn-primary" onclick="closeModal('profile-modal'); window.loadMyOrders();"><i class="fa-solid fa-box-open"></i> View My Orders & Status</button>
+            <button class="btn-secondary" onclick="logoutUser()">Logout</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="orders-modal" onclick="closeOutside(event, 'orders-modal')">
+        <div class="modal-content">
+            <i class="fa-solid fa-arrow-left close-modal" style="left: 20px; right: auto;" onclick="closeModal('orders-modal'); openModal('profile-modal');"></i>
+            <h2 style="text-align: center; margin-bottom: 20px;">My Orders</h2>
+            <div id="orders-list-container" style="max-height: 50vh; overflow-y: auto;"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="tracking-modal" onclick="closeOutside(event, 'tracking-modal')">
+        <div class="modal-content">
+            <i class="fa-solid fa-xmark close-modal" onclick="closeModal('tracking-modal')"></i>
+            <h2>Track Order</h2>
+            <p style="color:var(--text-muted); font-size:13px; margin-bottom: 24px;" id="track-order-id">Order ID: #---</p>
+            <div class="track-timeline">
+                <div class="track-step" id="step-1">Order Placed<br><small style="color:gray; font-weight:normal;">We have received your order.</small></div>
+                <div class="track-step" id="step-2">Processing<br><small style="color:gray; font-weight:normal;">Items are being packed securely.</small></div>
+                <div class="track-step" id="step-3">Out for Delivery<br><small style="color:gray; font-weight:normal;">Delivery executive is on the way.</small></div>
+                <div class="track-step" id="step-4">Delivered<br><small style="color:gray; font-weight:normal;">Enjoy your premium pet supplies!</small></div>
+            </div>
+            <div style="background: #f0fdf4; color: var(--brand-green); padding: 12px; border-radius: 8px; font-size: 14px; font-weight: 800; text-align: center; margin-top: 20px; border: 1px solid #bbf7d0;">
+                Expected Delivery: Today by 8 PM
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="cart-modal" onclick="closeOutside(event, 'cart-modal')">
+        <div class="modal-content">
+            <i class="fa-solid fa-xmark close-modal" onclick="closeModal('cart-modal')"></i>
+            <h2>Your Cart (<span id="cart-total-items">0</span>)</h2>
+            <div id="cart-items-list" style="margin-top: 16px; max-height: 40vh; overflow-y: auto; padding-right: 10px;"></div>
+            <div style="display: flex; justify-content: space-between; font-size: 20px; font-weight: 800; margin: 20px 0 10px; color: var(--brand-dark);"><span>Total:</span><span id="cart-total-price">₹0</span></div>
+            <button class="btn-primary" onclick="proceedToCheckout()">Checkout</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="address-modal" onclick="closeOutside(event, 'address-modal')">
+        <div class="modal-content">
+            <i class="fa-solid fa-arrow-left close-modal" style="left: 20px; right: auto;" onclick="closeModal('address-modal'); openModal('cart-modal')"></i>
+            <h2 style="text-align: center; margin-bottom: 24px;">Delivery Details</h2>
+            <div class="form-group"><label>Name</label><input type="text" id="adr-name" placeholder="Full Name"></div>
+            <div class="form-group"><label>Mobile</label><input type="number" id="adr-phone" placeholder="10-digit number"></div>
+            <div class="form-group"><label>Address</label><textarea id="adr-street" rows="2" placeholder="House no, Street"></textarea></div>
+            <div style="display: flex; gap: 16px;">
+                <div class="form-group" style="flex: 1;"><label>Pincode</label><input type="number" id="adr-pin" value="224123"></div>
+                <div class="form-group" style="flex: 1;"><label>City</label><input type="text" id="adr-city" value="Ayodhya"></div>
+            </div>
+            <button class="btn-primary" onclick="submitAddress()">Continue to Payment</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="pin-modal" onclick="closeOutside(event, 'pin-modal')">
+        <div class="modal-content">
+            <i class="fa-solid fa-xmark close-modal" onclick="closeModal('pin-modal')"></i>
+            <h2>Delivery Availability</h2>
+            <div class="form-group" style="margin-top:20px;">
+                <input type="number" id="pincode-input" placeholder="e.g. 224123" style="text-align: center; font-size: 20px; letter-spacing: 4px;">
+            </div>
+            <button class="btn-primary" onclick="checkPincode()">Update Location</button>
+            <p id="pin-status" style="text-align: center; font-weight: bold; margin-top: 10px; height: 20px;"></p>
+        </div>
+    </div>
+
+    <script>
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if(!container) return;
+            const toast = document.createElement('div');
+            toast.className = `toast-popup ${type === 'error' ? 'error' : ''}`;
+            
+            const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation';
+            const iconColor = type === 'success' ? 'var(--brand-green)' : '#ef4444';
+
+            toast.innerHTML = `<i class="fa-solid ${icon}" style="color:${iconColor}; font-size:18px;"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'fadeOut 0.3s ease forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+        import { getDatabase, ref, set, push, onValue } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-database.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyBCFcsIyjSzHk-Smw9hamq6Y1sDMFretcA",
+          authDomain: "ayodhyapets-9bcf7.firebaseapp.com",
+          databaseURL: "https://ayodhyapets-9bcf7-default-rtdb.firebaseio.com",
+          projectId: "ayodhyapets-9bcf7",
+          storageBucket: "ayodhyapets-9bcf7.firebasestorage.app",
+          messagingSenderId: "905341079780",
+          appId: "1:905341079780:web:9363f8aea831c86dff5cf1",
+          measurementId: "G-QS352SHDZF"
+        };
+        
+        let db;
+        let auth;
+        try { 
+            const app = initializeApp(firebaseConfig); 
+            db = getDatabase(app);
+            auth = getAuth(app);
+        } catch (e) { 
+            console.error("Firebase Initialization Failed:", e); 
+        }
+
+        window.currentUser = null;
+        let isSignUpMode = false;
+        window.productsArray = [];
+
+        if(auth) {
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    window.currentUser = user;
+                    localStorage.setItem('isLoggedIn', 'true');
+                    updateProfileUIData(user);
+                } else {
+                    window.currentUser = null;
+                    localStorage.removeItem('isLoggedIn');
+                    resetProfileUIData();
+                }
+            });
+        }
+
+        if (db) {
+            onValue(ref(db, "products"), (snapshot) => {
+                window.productsArray = [];
+                if (snapshot.exists()) {
+                    snapshot.forEach((childSnapshot) => {
+                        const key = childSnapshot.key;
+                        const data = childSnapshot.val();
+                        window.productsArray.push({
+                            id: key,
+                            name: data.name,
+                            brand: data.brand || "Generic",
+                            category: data.category,
+                            price: Number(data.price || 0),
+                            emoji: data.emoji || "📦",
+                            desc: data.desc || "Premium pet supply product.",
+                            discount: data.discount || "10%"
+                        });
+                    });
+                }
+                renderProducts(window.productsArray, 'product-grid');
+                renderProducts(window.productsArray.slice(0, 4), 'slider-grid', true);
+            });
+
+            onValue(ref(db, "layout/hero"), (snapshot) => {
+                if(snapshot.exists()) {
+                    const banner = snapshot.val();
+                    document.getElementById('live-headline').innerText = banner.headline || 'Premium Pet Care';
+                    document.getElementById('live-subtext').innerText = banner.subtext || '';
+                    if(banner.bgColor) {
+                        document.getElementById('hero-banner-layout').style.background = banner.bgColor;
+                    }
+                }
+            });
+
+            onValue(ref(db, "categories"), (snapshot) => {
+                const catPageGrid = document.getElementById('dynamic-categories-page-list');
+                if (snapshot.exists() && catPageGrid) {
+                    catPageGrid.innerHTML = '';
+                    snapshot.forEach((child) => {
+                        const cat = child.val();
+                        catPageGrid.innerHTML += `
+                            <div class="product-card" onclick="filterByPageCategory('${cat.name}')" style="align-items:center; text-align:center; cursor:pointer;">
+                                <div style="font-size:50px;">${cat.icon || '🐾'}</div>
+                                <h3>${cat.name}s</h3>
+                            </div>`;
+                    });
+                }
+            });
+        }
+
+        window.toggleAuthView = function(signUpMode) {
+            isSignUpMode = signUpMode;
+            document.getElementById('auth-title').innerText = signUpMode ? "Create Account" : "Login to Ayodhyapets";
+            document.getElementById('btn-auth-submit').innerText = signUpMode ? "Sign Up" : "Login";
+            document.getElementById('auth-name-group').style.display = signUpMode ? "block" : "none";
+            document.getElementById('auth-toggle-msg').innerHTML = signUpMode ? 
+                `Already have an account? <a href="javascript:void(0)" onclick="toggleAuthView(false)" style="color:var(--orange-cta); font-weight:700;">Login</a>` :
+                `New to Ayodhyapets? <a href="javascript:void(0)" onclick="toggleAuthView(true)" style="color:var(--orange-cta); font-weight:700;">Create Account</a>`;
+        };
+
+        window.handleAuthAction = async function() {
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const fullName = document.getElementById('login-name').value.trim();
+
+            if(!email || !password) return showToast("Please fill all fields!", "error");
+            if(password.length < 6) return showToast("Password min 6 characters!", "error");
+
+            try {
+                if(isSignUpMode) {
+                    if(!fullName) return showToast("Please enter your Full Name!", "error");
+                    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                    await updateProfile(userCredential.user, { displayName: fullName });
+                    await signOut(auth);
+                    
+                    document.getElementById('login-name').value = "";
+                    document.getElementById('login-email').value = "";
+                    document.getElementById('login-password').value = "";
+                    
+                    toggleAuthView(false);
+                    showToast("Account Created! Please login manually.");
+                } else {
+                    await signInWithEmailAndPassword(auth, email, password);
+                    showToast("Logged in successfully!");
+                    closeModal('login-modal');
+                    openModal('profile-modal'); 
+                }
+            } catch(err) {
+                showToast(err.message, "error");
+            }
+        };
+
+        window.logoutUser = async function() {
+            if(auth) {
+                await signOut(auth);
+                showToast("Logged out successfully.");
+                closeModal('profile-modal');
+            }
+        };
+
+        function updateProfileUIData(user) {
+            document.getElementById('profile-display-name').innerText = user.displayName || "Pet Parent";
+            document.getElementById('profile-display-email').innerText = user.email;
+            document.getElementById('update-name').value = user.displayName || "";
+            if(user.photoURL) {
+                document.getElementById('user-profile-pic').style.backgroundImage = `url('${user.photoURL}')`;
+            } else {
+                document.getElementById('user-profile-pic').style.backgroundImage = "url('https://www.w3schools.com/howto/img_avatar.png')";
+            }
+            renderSavedUserAddress();
+        }
+
+        function resetProfileUIData() {
+            document.getElementById('profile-display-name').innerText = "Pet Parent";
+            document.getElementById('profile-display-email').innerText = "email@domain.com";
+            document.getElementById('user-profile-pic').style.backgroundImage = "url('https://www.w3schools.com/howto/img_avatar.png')";
+            document.getElementById('saved-addresses-list').innerHTML = '<p style="font-size:12px; color:var(--text-muted);">No address saved yet.</p>';
+        }
+
+        window.updateProfileData = async function() {
+            if(!window.currentUser) return;
+            const name = document.getElementById('update-name').value.trim();
+            if(!name) return showToast("Name cannot be empty!", "error");
+            try {
+                await updateProfile(window.currentUser, { displayName: name });
+                showToast("Profile name updated successfully!");
+                updateProfileUIData(window.currentUser);
+            } catch(e) { showToast("Failed to update profile", "error"); }
+        };
+
+        window.uploadToCloudinary = async function(inputElement) {
+            const file = inputElement.files[0];
+            if (!file || !window.currentUser) return;
+
+            const overlay = document.querySelector('.upload-overlay');
+            overlay.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>...';
+            overlay.style.display = 'block';
+
+            const formData = new FormData();
+            formData.append("file", file);
+            formData.append("upload_preset", "Aditya9090");
+
+            try {
+                const response = await fetch(`https://api.cloudinary.com/v1_1/do75oy9a7/image/upload`, { method: "POST", body: formData });
+                const data = await response.json();
+                if(data.secure_url) {
+                    await updateProfile(window.currentUser, { photoURL: data.secure_url });
+                    showToast("Profile image synchronized!");
+                    updateProfileUIData(window.currentUser);
+                }
+            } catch (err) { showToast("Upload error", "error"); }
+            finally { overlay.innerHTML = '<i class="fa-solid fa-camera"></i> Change'; overlay.style.display = ''; }
+        };
+
+        window.saveOrderToFirebase = async function(orderData) {
+            if (!db || !window.currentUser) return true; 
+            try { 
+                const completeOrderPayload = { 
+                    ...orderData, 
+                    userId: window.currentUser.uid,
+                    customerEmail: window.currentUser.email,
+                    createdAt: Date.now()
+                };
+                const newOrderRef = push(ref(db, "orders"));
+                await set(newOrderRef, completeOrderPayload);
+                localStorage.setItem('last_delivery_address', JSON.stringify(orderData.customer));
+                renderSavedUserAddress();
+                return true; 
+            } catch (e) { return false; }
+        };
+
+        function renderSavedUserAddress() {
+            const cachedAddress = localStorage.getItem('last_delivery_address');
+            const targetContainer = document.getElementById('saved-addresses-list');
+            if(cachedAddress && targetContainer) {
+                const parsed = JSON.parse(cachedAddress);
+                targetContainer.innerHTML = `
+                    <div class="address-box">
+                        <strong>${parsed.name} (${parsed.phone})</strong><br>
+                        ${parsed.street}, ${parsed.city} - ${parsed.pin}
+                    </div>`;
+                document.getElementById('adr-name').value = parsed.name || "";
+                document.getElementById('adr-phone').value = parsed.phone || "";
+                document.getElementById('adr-street').value = parsed.street || "";
+                document.getElementById('adr-pin').value = parsed.pin || "224123";
+                document.getElementById('adr-city').value = parsed.city || "Ayodhya";
+            }
+        }
+
+        window.loadMyOrders = function() {
+            if(!window.currentUser) return;
+            openModal('orders-modal');
+            const container = document.getElementById('orders-list-container');
+            container.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 20px;"><i class="fa-solid fa-spinner fa-spin"></i> Syncing dashboard tracking...</p>';
+            
+            onValue(ref(db, "orders"), (snapshot) => {
+                if(!snapshot.exists()) {
+                    container.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 20px;">No online orders found.</p>';
+                    return;
+                }
+                container.innerHTML = '';
+                snapshot.forEach((child) => {
+                    const order = child.val();
+                    if(order.userId === window.currentUser.uid) {
+                        const orderKey = order.orderId || child.key;
+                        const itemsCount = order.items ? order.items.reduce((s, i) => s + i.qty, 0) : 0;
+                        container.innerHTML += `
+                            <div class="order-card">
+                                <div class="order-header">
+                                    <div>
+                                        <span class="order-id">${orderKey}</span>
+                                        <span class="order-date">${order.date || 'Recent Order'}</span>
+                                        <span class="badge-status" style="display:inline-block; font-size:11px; background:#e0f2fe; color:#0369a1; padding:2px 6px; border-radius:4px; margin-top:4px; font-weight:bold;">Status: ${order.status || 'Processing'}</span>
+                                    </div>
+                                    <div style="text-align: right; font-weight: 800; color: var(--brand-dark); font-size:16px;">₹${order.totalAmount}</div>
+                                </div>
+                                <div class="order-details" style="display:flex; justify-content:space-between; align-items:center;">
+                                    <p style="margin:0;">${itemsCount} Items</p>
+                                    <button class="btn-secondary" onclick="openTracking('${orderKey}', '${order.status || 'Processing'}')" style="margin:0; width:auto; padding: 6px 12px; font-size:13px;">Track Status</button>
+                                </div>
+                            </div>`;
+                    }
+                });
+                if(container.innerHTML === "") {
+                    container.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 20px;">No orders found for this account.</p>';
+                }
+            }, { onlyOnce: true });
+        };
+    </script>
+
+    <script>
+        let cart = [];
+        let grandTotal = 0;
+        let customerAddress = {};
+        let currentPDPId = null;
+        let currentPDPQty = 1;
+
+        function renderProducts(list, targetId = 'product-grid', isSlider = false) {
+            const grid = document.getElementById(targetId);
+            if(!grid) return;
+            grid.innerHTML = '';
+            if(!list || list.length === 0) { 
+                grid.innerHTML = '<div style="text-align: center; padding: 40px; width: 100%; color: var(--text-muted);">No products found!</div>'; 
+                return; 
+            }
+            list.forEach(p => {
+                const mediaSource = p.emoji.startsWith('http') 
+                    ? `<img src="${p.emoji}" alt="${p.name}">` 
+                    : p.emoji;
+
+                grid.innerHTML += `
+                    <div class="product-card" onclick="openProductPage('${p.id}')">
+                        ${isSlider ? `<div style="position:absolute; background:var(--orange-cta); color:white; padding:2px 8px; font-size:10px; font-weight:bold; border-radius:4px; top:10px; left:10px; z-index:2;">${p.discount || '10%'} OFF</div>` : ''}
+                        <div class="img">${mediaSource}</div>
+                        <div class="brand">${p.brand}</div>
+                        <div class="title">${p.name}</div>
+                        <div class="price">₹${p.price.toLocaleString()}</div>
+                        <div class="action-btns">
+                            <button class="btn-add" onclick="event.stopPropagation(); addToCart('${p.id}')">Add</button>
+                            <button class="btn-buy" onclick="event.stopPropagation(); buyNow('${p.id}')">Buy</button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function switchPage(pageId, tabId) {
+            document.querySelectorAll('.page-section').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            if(tabId && document.getElementById(tabId)) document.getElementById(tabId).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function handleSearchQuery(query) { 
+            switchPage('home-page', 'nav-home'); 
+            query = query.toLowerCase(); 
+            const filtered = window.productsArray.filter(p => p.name.toLowerCase().includes(query) || p.brand.toLowerCase().includes(query) || p.category.toLowerCase().includes(query));
+            renderProducts(filtered, 'product-grid'); 
+            document.getElementById('explore-section').scrollIntoView({behavior: 'smooth'}); 
+        }
+
+        function filterByPageCategory(catName) {
+            switchPage('home-page', 'nav-home');
+            const filtered = window.productsArray.filter(p => p.category.toLowerCase() === catName.toLowerCase());
+            renderProducts(filtered, 'product-grid');
+            document.getElementById('explore-section').scrollIntoView({behavior: 'smooth'});
+        }
+
+        function handleSearch() { handleSearchQuery(document.getElementById('search-input').value); }
+        window.viewAllProducts = function() { switchPage('home-page', 'nav-home'); document.getElementById('search-input').value = ''; renderProducts(window.productsArray, 'product-grid'); document.getElementById('explore-section').scrollIntoView({behavior: 'smooth'}); }
+
+        function openProductPage(id) {
+            const p = window.productsArray.find(prod => prod.id === id);
+            if(!p) return;
+            currentPDPId = id; currentPDPQty = 1;
+            
+            const pdpContainer = document.getElementById('pdp-emoji');
+            if(p.emoji.startsWith('http')) {
+                pdpContainer.innerHTML = `<img src="${p.emoji}" alt="product image">`;
+            } else {
+                pdpContainer.innerText = p.emoji;
+            }
+
+            document.getElementById('pdp-brand').innerText = p.brand;
+            document.getElementById('pdp-name').innerText = p.name;
+            document.getElementById('pdp-price').innerText = "₹" + p.price.toLocaleString();
+            document.getElementById('pdp-discount').innerText = (p.discount || "10%") + " OFF";
+            document.getElementById('pdp-desc').innerText = p.desc;
+            document.getElementById('pdp-qty').innerText = currentPDPQty;
+
+            const related = window.productsArray.filter(prod => prod.category === p.category && prod.id !== id);
+            renderProducts(related.length > 0 ? related : window.productsArray.slice(0,4), 'pdp-related-grid', true);
+
+            switchPage('product-details-page', null);
+        }
+
+        function changePDPQty(delta) {
+            currentPDPQty += delta;
+            if(currentPDPQty < 1) currentPDPQty = 1;
+            document.getElementById('pdp-qty').innerText = currentPDPQty;
+        }
+
+        function addPDPToCart() {
+            const p = window.productsArray.find(prod => prod.id === currentPDPId);
+            const existing = cart.find(item => item.id === currentPDPId);
+            if(existing) { existing.qty += currentPDPQty; } 
+            else { cart.push({ ...p, qty: currentPDPQty }); }
+            updateCartUI();
+            showToast("Product added to cart successfully!");
+        }
+
+        function buyPDPNow() {
+            const p = window.productsArray.find(prod => prod.id === currentPDPId);
+            cart = [{ ...p, qty: currentPDPQty }];
+            updateCartUI();
+            openModal('address-modal');
+        }
+
+        function addToCart(id) { 
+            const item = cart.find(i => i.id === id); 
+            if(item) { item.qty++; } 
+            else { cart.push({ ...window.productsArray.find(p => p.id === id), qty: 1 }); } 
+            updateCartUI(); 
+            showToast("Added to Cart!");
+        }
+
+        function changeQty(id, delta) { 
+            const item = cart.find(i => i.id === id); 
+            if(item) { 
+                item.qty += delta; 
+                if(item.qty <= 0) cart = cart.filter(i => i.id !== id); 
+                updateCartUI(); 
+            } 
+        }
+
+        function buyNow(id) { cart = [{ ...window.productsArray.find(p => p.id === id), qty: 1 }]; updateCartUI(); openModal('address-modal'); }
+
+        function updateCartUI() {
+            const totalItems = cart.reduce((s, i) => s + i.qty, 0);
+            document.getElementById('cart-count').innerText = totalItems;
+            document.getElementById('cart-total-items').innerText = totalItems;
+            const list = document.getElementById('cart-items-list');
+            grandTotal = 0;
+            if(cart.length === 0) list.innerHTML = '<p style="text-align: center; padding: 20px;">Cart is empty.</p>';
+            else {
+                list.innerHTML = '';
+                cart.forEach(i => {
+                    const itemTotal = i.price * i.qty; grandTotal += itemTotal;
+                    list.innerHTML += `<div class="cart-item"><div style="flex:1; padding-right:10px;"><b>${i.name}</b><br><small>₹${i.price.toLocaleString()} x ${i.qty}</small></div><div style="display:flex; align-items:center; gap:10px;"><button class="qty-btn" onclick="changeQty('${i.id}', -1)">-</button><button class="qty-btn" onclick="changeQty('${i.id}', 1)">+</button><b style="width:60px; text-align:right;">₹${itemTotal.toLocaleString()}</b></div></div>`;
+                });
+            }
+            document.getElementById('cart-total-price').innerText = `₹${grandTotal.toLocaleString()}`;
+        }
+
+        function proceedToCheckout() { 
+            if(localStorage.getItem('isLoggedIn') !== 'true') {
+                showToast("Please login before checking out.", "error");
+                openModal('login-modal');
+                return;
+            }
+            if(cart.length === 0) return showToast("Cart is empty!", "error"); 
+            closeModal('cart-modal'); 
+            openModal('address-modal'); 
+        }
+
+        // Direct Core Trigger to Razorpay Standard Overlay
+        function submitAddress() { 
+            customerAddress = { name: document.getElementById('adr-name').value, phone: document.getElementById('adr-phone').value, street: document.getElementById('adr-street').value, pin: document.getElementById('adr-pin').value, city: document.getElementById('adr-city').value }; 
+            if(!customerAddress.name || !customerAddress.phone || !customerAddress.street) return showToast("Fill all details!", "error"); 
+            closeModal('address-modal'); 
+            
+            // Strictly running the payment instance direct
+            processPayment(); 
+        }
+
+        // Real Secure Razorpay Standard Web Checkout Integration (No Custom Payment Blocks)
+        async function processPayment() {
+            showToast("⏳ Connecting Secure Gateway...", "success");
+            const backendUrl = "https://ayodhyapets-backend.vercel.app/api/createOrder";
+
+            try {
+                // 1. Send Request to Vercel Serverless Backend to bring order metadata safely
+                const response = await fetch(backendUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ amount: grandTotal * 100 }) // Amount into paise standard
+                });
+
+                const orderData = await response.json();
+
+                if (!orderData || !orderData.id) {
+                    throw new Error("Backend failed to respond with a valid Order ID.");
+                }
+
+                // 2. Setup Razorpay Interface Parameters directly targeting the checkout overlay instance
+                const options = {
+                    "key": "rzp_live_RkF9Tu9NA5r2ws", // Public Live Identifier Key ID
+                    "amount": orderData.amount,
+                    "currency": "INR",
+                    "name": "Ayodhyapets",
+                    "description": "Premium Pet Supplies Store",
+                    "image": "https://www.w3schools.com/howto/img_avatar.png",
+                    "order_id": orderData.id, 
+                    "handler": async function (paymentResponse) {
+                        showToast("⏳ Syncing Database Tracker...", "success");
+                        const dateStr = new Date().toLocaleString();
+                        
+                        // Sync Metadata straight to Firebase Instance via background sync
+                        if (window.saveOrderToFirebase) {
+                            await window.saveOrderToFirebase({ 
+                                customer: customerAddress, 
+                                items: cart, 
+                                totalAmount: grandTotal, 
+                                orderId: orderData.id,
+                                paymentId: paymentResponse.razorpay_payment_id,
+                                status: "Paid", 
+                                date: dateStr 
+                            });
+                        }
+                        
+                        cart = []; 
+                        updateCartUI(); 
+                        showToast("🎉 Order Successful! ID: " + orderData.id);
+                    },
+                    "prefill": {
+                        "name": customerAddress.name || "",
+                        "contact": customerAddress.phone || ""
+                    },
+                    "theme": {
+                        "color": "#90c53d"
+                    }
+                };
+
+                const rzpInstance = new Razorpay(options);
+                
+                rzpInstance.on('payment.failed', function (response){
+                    showToast("⚠️ Payment Cancelled/Failed: " + response.error.description, "error");
+                });
+
+                // Directly pop up the pure official layout interface
+                rzpInstance.open();
+
+            } catch (error) {
+                console.error("Payment Gateway Sync Error: ", error);
+                showToast("Connection Error: " + error.message, "error");
+            }
+        }
+
+        function handleProfileClick() { 
+            if(localStorage.getItem('isLoggedIn') === 'true' && window.currentUser) { 
+                openModal('profile-modal'); 
+            } else { 
+                toggleAuthView(false); 
+                openModal('login-modal'); 
+            } 
+        }
+
+        function openTracking(orderId, currentStatus = "Processing") {
+            closeModal('orders-modal');
+            document.getElementById('track-order-id').innerText = "Order ID: " + orderId;
+            
+            document.getElementById('step-1').classList.remove('active');
+            document.getElementById('step-2').classList.remove('active');
+            document.getElementById('step-3').classList.remove('active');
+            document.getElementById('step-4').classList.remove('active');
+
+            document.getElementById('step-1').classList.add('active'); 
+            if(currentStatus === "Processing" || currentStatus === "Shipped" || currentStatus === "Delivered") document.getElementById('step-2').classList.add('active');
+            if(currentStatus === "Shipped" || currentStatus === "Delivered") document.getElementById('step-3').classList.add('active');
+            if(currentStatus === "Delivered") document.getElementById('step-4').classList.add('active');
+            
+            openModal('tracking-modal');
+        }
+
+        function checkPincode() { 
+            const pin = document.getElementById('pincode-input').value; 
+            const status = document.getElementById('pin-status'); 
+            if(pin.length === 6) { 
+                status.innerText = "Fetching..."; 
+                fetch(`https://api.postalpincode.in/pincode/${pin}`).then(res => res.json()).then(data => { 
+                    const city = data[0].Status === "Success" ? data[0].PostOffice[0].District : "Ayodhya"; 
+                    status.innerText = `Saved: ${city}`; 
+                    setTimeout(() => { 
+                        document.getElementById('loc-text').innerHTML = `<i class="fa-solid fa-location-dot"></i> Deliver to ${city} - ${pin}`; 
+                        document.getElementById('adr-pin').value = pin; 
+                        document.getElementById('adr-city').value = city; 
+                        closeModal('pin-modal'); 
+                        showToast("Delivery location updated!");
+                    }, 800); 
+                }).catch(() => { closeModal('pin-modal'); }); 
+            } 
+        }
+
+        window.toggleFaq = function(element) { element.classList.toggle('active'); }
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function closeOutside(e, id) { if(e.target.id === id) closeModal(id); }
+    </script>
+</body>
+</html>
